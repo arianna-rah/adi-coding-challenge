@@ -74,7 +74,7 @@ int mutex_lock(mutex_s* m) {
 int mutex_unlock(mutex_s* m) {
     pthread_mutex_lock(&(m->lock));
     // make sure the owner is unlocking mutex; otherwise, do nothing
-    if (!m->hasOwner || pthread_self() != m->ownerThread) {
+    if (!m->hasOwner || !pthread_equal(pthread_self(), m->ownerThread)) {
         pthread_mutex_unlock(&(m->lock));
         return 1;
     }
