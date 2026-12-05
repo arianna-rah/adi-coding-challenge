@@ -5,13 +5,15 @@
 #ifndef MUTEX_H_
 #define MUTEX_H_
 
+#define NUM_THREADS_WAITING 10
+
 typedef struct {
     pthread_mutex_t lock;
     pthread_cond_t cv;
     pthread_t ownerThread;
     bool hasOwner;
     int priority;
-    pthread_t threadsWaiting[10];
+    pthread_t threadsWaiting[NUM_THREADS_WAITING];
     int numWaiting;
 } mutex_s;
 

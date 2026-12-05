@@ -19,8 +19,8 @@ bool ringbuf_push(ringbuf_t* rb, uint8_t byte) {
         return false;
     }
     (rb->backing_array)[tail_copy] = byte;
-    // when accessing tail, you see the new data written first
-    atomic_store_explicit(&rb->tail, (rb->tail + 1) & (rb->capacity - 1), memory_order_release);
+    // when accessing tail, you see the new data written/tail index after push() done
+    atomic_store_explicit(&rb->tail, (tail_copy + 1) & (rb->capacity - 1), memory_order_release);
     return true;
 }
 
@@ -32,7 +32,7 @@ bool ringbuf_pop(ringbuf_t* rb, uint8_t* out) {
     }
     // don't need to clear backing array at head, just place value in dummy pointer
     *out = (rb->backing_array)[head_copy];
-    atomic_store_explicit(&rb->head, (rb->head + 1) & (rb->capacity - 1), memory_order_release);
+    atomic_store_explicit(&rb->head, (head_copy + 1) & (rb->capacity - 1), memory_order_release);
     return true;
 } 
     

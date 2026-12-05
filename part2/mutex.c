@@ -43,6 +43,9 @@ int mutex_lock(mutex_s* m) {
         m->hasOwner = true;
         m->priority = get_thread_priority(m->ownerThread);
     } else {
+        if (pthread_equal(m->ownerThread, pthread_self())) {
+            return 1;
+        }
         int ownerPriority = get_thread_priority(m->ownerThread);
         int currPriority = get_thread_priority(pthread_self());
         // boost priority of thread w/mutex
@@ -50,7 +53,7 @@ int mutex_lock(mutex_s* m) {
             pthread_setschedprio(m->ownerThread, currPriority);
         }
         // add the current thread to the array of waiting threads
-        if (m->numWaiting < 10) {
+        if (m->numWaiting < NUM_THREADS_WAITING) {
             (m->threadsWaiting)[m->numWaiting] = pthread_self();
             (m->numWaiting)++;
         } else {
@@ -58,7 +61,7 @@ int mutex_lock(mutex_s* m) {
         }
     }
     // ensure all other threads cannot access section,
-    // bc they sleep for INFINITE time if they are not the mutex owner
+    // bc they sleep for infinite time if they are not the mutex owner
     while (!pthread_equal(m->ownerThread, pthread_self())) {
         pthread_cond_wait(&(m->cv), &(m->lock));
     }
