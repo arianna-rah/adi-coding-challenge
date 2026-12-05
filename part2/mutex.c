@@ -27,7 +27,7 @@ mutex_s* mutex_create() {
 
 int mutex_destroy(mutex_s* m) {
     // check that this mutex isn't owned by anyone
-    if (m->numWaiting > 0) {
+    if (m->numWaiting > 0 || m->hasOwner) {
         return 1;
     }
     pthread_mutex_destroy(&(m->lock));
@@ -44,6 +44,7 @@ int mutex_lock(mutex_s* m) {
         m->priority = get_thread_priority(m->ownerThread);
     } else {
         if (pthread_equal(m->ownerThread, pthread_self())) {
+            pthread_mutex_unlock(&m->lock);
             return 1;
         }
         int ownerPriority = get_thread_priority(m->ownerThread);
@@ -57,6 +58,7 @@ int mutex_lock(mutex_s* m) {
             (m->threadsWaiting)[m->numWaiting] = pthread_self();
             (m->numWaiting)++;
         } else {
+            pthread_mutex_unlock(&m->lock);
             return 1;
         }
     }
@@ -72,7 +74,7 @@ int mutex_lock(mutex_s* m) {
 int mutex_unlock(mutex_s* m) {
     pthread_mutex_lock(&(m->lock));
     // make sure the owner is unlocking mutex; otherwise, do nothing
-    if (pthread_self() != m->ownerThread || !m->hasOwner) {
+    if (!m->hasOwner || pthread_self() != m->ownerThread) {
         pthread_mutex_unlock(&(m->lock));
         return 1;
     }

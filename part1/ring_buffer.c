@@ -30,7 +30,7 @@ bool ringbuf_pop(ringbuf_t* rb, uint8_t* out) {
     if (tail_copy == head_copy) {
 	    return false;
     }
-    // don't need to clear backing array at head, just place value in dummy pointer
+    // don't need to clear backing array at head, just place value in out
     *out = (rb->backing_array)[head_copy];
     atomic_store_explicit(&rb->head, (head_copy + 1) & (rb->capacity - 1), memory_order_release);
     return true;
