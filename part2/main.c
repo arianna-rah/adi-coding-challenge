@@ -60,7 +60,7 @@ static void* lp_thread(void *arg) {
  
 static void* mp_thread(void *arg) {
     log_write("MED", "started");
-    // basically js count for 200 ms; it's MED_TIME * 2 because i found
+    // basically js count for 200 ms; it's MED_TIME * 2 because I found that
     // an empty loop for MED_TIME only runs for ~100 ms
     for (volatile int i = 0; i < MED_TIME * 2; i++);
     log_write("MED", "done");
@@ -97,7 +97,7 @@ static int start_thread(pthread_t* t, void* (*func)(void*), int prio) {
     return threadCreated;
 }
  
-int main(int argc, char **argv) {
+int main() {
  
     // pinning to one core because there was odd behavior when I didn't:
     // even though low priority would be boosted & high priority task would take mutex,
@@ -133,7 +133,7 @@ int main(int argc, char **argv) {
     if (start_thread(&low, lp_thread, PRIO_LOW) != 0) {
         return 1;
     }
-    
+
     // only start high priority task after low priority has started (and given semaphore)
     sem_wait(&bin_sem);
     if (start_thread(&high, hp_thread, PRIO_HIGH) != 0) {
