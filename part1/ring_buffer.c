@@ -1,6 +1,10 @@
 #include "ring_buffer.h"
 
 bool ringbuf_init(ringbuf_t *rb, uint8_t *storage, size_t capacity) {
+    // only make a ring buffer if it's capacity is in range and a power of 2
+    if (capacity < 2 || capacity > 65536 || capacity & (capacity - 1)) {
+        return false;
+    }
     rb->backing_array = storage;
     rb->capacity = capacity;
     rb->head = 0;
